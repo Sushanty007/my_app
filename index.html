@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sushant AI Ultra App</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#050816;
+overflow-x:hidden;
+color:white;
+transition:0.4s;
+}
+
+canvas{
+position:fixed;
+inset:0;
+z-index:-2;
+}
+
+.glow{
+position:fixed;
+width:300px;
+height:300px;
+border-radius:50%;
+background:radial-gradient(circle, rgba(139,92,246,0.45), transparent 70%);
+pointer-events:none;
+transform:translate(-50%,-50%);
+z-index:-1;
+mix-blend-mode:screen;
+}
+
+.wallpaper{
+position:fixed;
+inset:0;
+background-size:cover;
+background-position:center;
+opacity:0.18;
+z-index:-3;
+transition:1s;
+}
+
+.menu{
+position:fixed;
+top:20px;
+left:20px;
+z-index:999;
+padding:12px 16px;
+border:none;
+border-radius:14px;
+background:linear-gradient(135deg,#8b5cf6,#2563eb);
+color:white;
+cursor:pointer;
+}
+
+.drawer{
+position:fixed;
+left:-260px;
+top:0;
+width:250px;
+height:100%;
+background:rgba(0,0,0,0.88);
+backdrop-filter:blur(18px);
+padding:30px 20px;
+transition:0.4s;
+z-index:998;
+}
+
+.drawer.active{
+left:0;
+}
+
+.drawer a{
+display:block;
+color:white;
+text-decoration:none;
+padding:14px 0;
+border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.container{
+max-width:430px;
+margin:auto;
+padding:90px 18px 40px;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(18px);
+border-radius:28px;
+padding:24px;
+margin-bottom:20px;
+border:1px solid rgba(255,255,255,0.08);
+box-shadow:0 20px 40px rgba(0,0,0,0.35);
+transform-style:preserve-3d;
+transition:0.2s;
+}
+
+.hero{
+text-align:center;
+}
+
+.avatar{
+width:120px;
+height:120px;
+border-radius:50%;
+margin:auto;
+background:linear-gradient(135deg,#8b5cf6,#2563eb);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:48px;
+font-weight:bold;
+animation:pulse 3s infinite;
+margin-bottom:18px;
+}
+
+@keyframes pulse{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.08);}
+}
+
+.title{
+font-size:18px;
+margin-bottom:14px;
+color:#a5b4fc;
+}
+
+.skills{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-top:12px;
+}
+
+.tag{
+padding:10px 14px;
+border-radius:999px;
+background:linear-gradient(135deg,#8b5cf6,#2563eb);
+font-size:13px;
+font-weight:bold;
+}
+
+.projects{
+display:grid;
+gap:14px;
+}
+
+.project{
+padding:16px;
+border-radius:18px;
+background:rgba(255,255,255,0.06);
+}
+
+.socials{
+display:flex;
+justify-content:center;
+gap:14px;
+margin-top:14px;
+}
+
+.socials a{
+width:52px;
+height:52px;
+border-radius:14px;
+background:linear-gradient(135deg,#8b5cf6,#2563eb);
+display:flex;
+justify-content:center;
+align-items:center;
+text-decoration:none;
+font-size:22px;
+color:white;
+}
+
+.btn{
+width:100%;
+padding:14px;
+margin-top:15px;
+border:none;
+border-radius:16px;
+background:linear-gradient(135deg,#8b5cf6,#2563eb);
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.chat{
+height:260px;
+overflow-y:auto;
+background:rgba(255,255,255,0.05);
+padding:12px;
+border-radius:16px;
+margin-bottom:10px;
+}
+
+.message{
+padding:10px 14px;
+border-radius:14px;
+margin-bottom:10px;
+max-width:80%;
+}
+
+.user{
+background:#2563eb;
+margin-left:auto;
+}
+
+.bot{
+background:#8b5cf6;
+}
+
+input{
+width:100%;
+padding:14px;
+border:none;
+border-radius:16px;
+margin-top:10px;
+background:rgba(255,255,255,0.08);
+color:white;
+}
+
+.weather{
+font-size:28px;
+font-weight:bold;
+margin-top:10px;
+}
+
+.footer{
+text-align:center;
+opacity:0.6;
+padding:20px;
+}
+</style>
+</head>
+
+
+
+<body>
+
+<canvas id="particles"></canvas>
+<div class="glow" id="glow"></div>
+
+<div class="wallpaper" id="wallpaper"></div>
+
+<button class="menu" onclick="toggleDrawer()">☰</button>
+
+<div class="drawer" id="drawer">
+<h2>Navigation</h2>
+<a href="#about">About</a>
+<a href="#skills">Skills</a>
+<a href="#projects">Projects</a>
+<a href="#assistant">AI Assistant</a>
+<a href="#social">Social</a>
+</div>
+
+<div class="container">
+
+<div class="card hero gyro">
+<div class="avatar">S</div>
+<h1>Sushant Kumar</h1>
+<p>AI • Automation • Modern UI • Creative Tech</p>
+
+<button class="btn" onclick="toggleVoice()">🎤 Voice Assistant</button>
+<button class="btn" onclick="changeWallpaper()">🖼 Change Wallpaper</button>
+</div>
+
+<div class="card gyro" id="about">
+<div class="title">About Me</div>
+<p>
+I love creating futuristic interfaces, automation systems,
+AI-powered workflows, and immersive UI experiences.
+</p>
+</div>
+
+<div class="card gyro" id="skills">
+<div class="title">Skills</div>
+
+<div class="skills">
+<div class="tag">HTML</div>
+<div class="tag">CSS</div>
+<div class="tag">JavaScript</div>
+<div class="tag">Firebase</div>
+<div class="tag">AI</div>
+<div class="tag">Docebo</div>
+<div class="tag">Automation</div>
+</div>
+</div>
+
+<div class="card gyro" id="projects">
+<div class="title">Portfolio / Projects</div>
+
+<div class="projects">
+<div class="project">
+<h3>AI Workflow Assistant</h3>
+<p>Integrated automation assistant with modern UI.</p>
+</div>
+
+<div class="project">
+<h3>Firebase App Backend</h3>
+<p>Realtime cloud sync architecture ready.</p>
+</div>
+
+<div class="project">
+<h3>Gyro Reactive Experience</h3>
+<p>3D device motion based interactive UI.</p>
+</div>
+</div>
+</div>
+
+<div class="card gyro">
+<div class="title">Live Weather Widget</div>
+<div class="weather" id="weather">🌤 31°C</div>
+<p>Pune, Maharashtra</p>
+</div>
+
+<div class="card gyro">
+<div class="title">Music Widget</div>
+
+<audio controls style="width:100%">
+<source src="" type="audio/mpeg">
+</audio>
+
+<p style="margin-top:10px">
+Connect your favorite background music here.
+</p>
+</div>
+
+<div class="card gyro" id="assistant">
+<div class="title">AI Chatbot</div>
+
+<div class="chat" id="chat">
+<div class="message bot">
+Hey Sushant 👋 I'm your AI assistant.
+</div>
+</div>
+
+<input type="text" id="input" placeholder="Ask something..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button class="btn" onclick="sendMessage()">Send</button>
+</div>
+
+<div class="card gyro" id="social">
+<div class="title">Social Media</div>
+
+<div class="socials">
+<a href="#">📸</a>
+<a href="#">💼</a>
+<a href="#">🐦</a>
+<a href="#">▶️</a>
+</div>
+</div>
+
+<div class="footer">
+Ultra futuristic app built for Sushant 😎
+</div>
+
+</div>
+
+<script>
+/* drawer */
+function toggleDrawer(){
+document.getElementById("drawer").classList.toggle("active");
+}
+
+/* glow effect */
+const glow=document.getElementById("glow");
+
+document.addEventListener("mousemove",(e)=>{
+glow.style.left=e.clientX+"px";
+glow.style.top=e.clientY+"px";
+});
+
+/* gyro */
+const gyros=document.querySelectorAll(".gyro");
+
+document.addEventListener("mousemove",(e)=>{
+const x=(window.innerWidth/2-e.pageX)/60;
+const y=(window.innerHeight/2-e.pageY)/60;
+
+gyros.forEach(card=>{
+card.style.transform=
+`rotateY(${x}deg) rotateX(${-y}deg)`;
+});
+});
+
+/* mobile gyro */
+if(window.DeviceOrientationEvent){
+window.addEventListener("deviceorientation",function(event){
+let tiltX=event.gamma/8;
+let tiltY=event.beta/10;
+
+gyros.forEach(card=>{
+card.style.transform=
+`rotateY(${tiltX}deg) rotateX(${tiltY}deg)`;
+});
+});
+}
+
+/* particle system */
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+const particles=[];
+
+for(let i=0;i<80;i++){
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*3+1,
+dx:(Math.random()-0.5)*1,
+dy:(Math.random()-0.5)*1
+});
+}
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach(p=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fillStyle="rgba(139,92,246,0.8)";
+ctx.fill();
+
+p.x+=p.dx;
+p.y+=p.dy;
+
+if(p.x<0||p.x>canvas.width)p.dx*=-1;
+if(p.y<0||p.y>canvas.height)p.dy*=-1;
+});
+
+requestAnimationFrame(animate);
+}
+
+animate();
+
+/* wallpapers */
+const wallpapers=[
+"https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200",
+"https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1200",
+"https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200"
+];
+
+let current=0;
+
+function changeWallpaper(){
+current=(current+1)%wallpapers.length;
+document.getElementById("wallpaper").style.backgroundImage=
+`url('${wallpapers[current]}')`;
+}
+
+changeWallpaper();
+
+/* chatbot */
+async function sendMessage() {
+  const input = document.getElementById("input");
+  const chat = document.getElementById("chat");
+
+  if (!input.value.trim()) return;
+
+  const userText = input.value;
+
+  chat.innerHTML += `
+    <div class="message user">${userText}</div>
+  `;
+
+  input.value = "";
+
+  chat.innerHTML += `
+    <div class="message bot" id="typing">
+      Typing...
+    </div>
+  `;
+
+  chat.scrollTop = chat.scrollHeight;
+
+  const aiReply = await askGemini(userText);
+
+  document.getElementById("typing").remove();
+
+  chat.innerHTML += `
+    <div class="message bot">${aiReply}</div>
+  `;
+
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* voice assistant */
+function toggleVoice(){
+if(!('webkitSpeechRecognition' in window)){
+alert("Voice recognition not supported.");
+return;
+}
+
+const recognition=new webkitSpeechRecognition();
+recognition.lang='en-US';
+
+recognition.onresult=function(event){
+const text=event.results[0][0].transcript;
+document.getElementById("input").value=text;
+sendMessage();
+};
+
+recognition.start();
+}
+</script>
+<script>
+const GEMINI_API_KEY = "AIzaSyAEG13BCQGntmzpu7CyFuuBSMtkDw9da74";
+
+async function askGemini(prompt) {
+
+  try {
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: prompt
+                }
+              ]
+            }
+          ]
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    console.log(data);
+
+    if (data.candidates && data.candidates.length > 0) {
+
+      return data.candidates[0].content.parts[0].text;
+
+    } else {
+
+      return "No response from Gemini.";
+
+    }
+
+  } catch (err) {
+
+    console.error(err);
+
+    return "Gemini API failed.";
+
+  }
+
+}
+</script>
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA-Rn8sq1x8fcvqa6N9RZyOvuG-dxVturY",
+  authDomain: "myapp-194dc.firebaseapp.com",
+  projectId: "myapp-194dc",
+  storageBucket: "myapp-194dc.firebasestorage.app",
+  messagingSenderId: "966673576395",
+  appId: "1:966673576395:web:6cc1b82c93981b586c064e"
+
+};
+
+const app = initializeApp(firebaseConfig);
+
+console.log("Firebase connected 🚀");
+
+</script>
+
+</body>
+</html>
